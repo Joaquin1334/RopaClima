@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/raiz" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="8dp"
+    android:background="#1D344A">
+    <TextView android:id="@+id/temp" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#FFFFFF" android:textSize="24sp" android:text="Clima y Ropa" />
+    <TextView android:id="@+id/nivel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#4DB6FF" android:textSize="16sp" android:text="Tocá para abrir" />
+    <TextView android:id="@+id/lluvia" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#FFFFFF" android:textSize="13sp" />
+</LinearLayout>

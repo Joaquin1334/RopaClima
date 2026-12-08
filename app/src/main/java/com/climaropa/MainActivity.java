@@ -71,7 +71,12 @@ public class MainActivity extends Activity {
         if (listener != null) ((LocationManager) getSystemService(LOCATION_SERVICE)).removeUpdates(listener);
     }
 
-    private void enviar(Location l) { js("cargar(" + l.getLatitude() + "," + l.getLongitude() + ")"); }
+    private void enviar(Location l) {
+        getSharedPreferences("ubicacion", MODE_PRIVATE).edit()
+                .putString("lat", String.valueOf(l.getLatitude()))
+                .putString("lon", String.valueOf(l.getLongitude())).apply();
+        Widget.actualizar(this);
+        js("cargar(" + l.getLatitude() + "," + l.getLongitude() + ")"); }
 
     private void js(String codigo) { web.evaluateJavascript(codigo, null); }
 

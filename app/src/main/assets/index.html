@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:sans-serif;margin:0;padding:20px;background:#10202f;color:#fff}
+input,button{font-size:16px;padding:12px;border:0;border-radius:10px}
+.fila{display:flex;gap:8px}input{flex:1;min-width:0}button{background:#4db6ff}
+.card{background:#1d344a;border-radius:16px;padding:16px;margin-top:16px}
+.temp{font-size:56px;margin:0}li{margin:8px 0;font-size:18px}
+</style></head><body>
+<h2>Clima y Ropa</h2>
+<button onclick="actualizar()">Actualizar</button>
+<div id="salida"></div>
+<div class="card"><b>Referencias</b><div id="ref"></div></div>
+<small>Datos: Open-Meteo.com</small>
+<script>
+const $ = id => document.getElementById(id);
+// [desde °C, nivel, rango, ropa]
+const NIVELES = [
+ [31,1,'31 a 40° o más','Muy fresca: musculosa, short, sandalias, gorro y protector solar'],
+ [24,2,'24 a 30°','Ligera: remera, short o pantalón fino, championes'],
+ [18,3,'18 a 23°','Intermedia: remera o manga larga, pantalón, abrigo liviano a mano'],
+ [12,4,'12 a 17°','Abrigada liviana: buzo o campera liviana y pantalón largo'],
+ [5,5,'5 a 11°','Abrigada: remera, buzo, campera y calzado cerrado'],
+ [-5,6,'-5 a 4°','Muy abrigada: térmica, buzo, campera gruesa, gorro, guantes y bufanda'],
+ [-Infinity,7,'-20 a -6° o menos','Frío extremo: varias capas térmicas, campera de nieve, botas, guantes y cara cubierta']
+];
+$('ref').innerHTML = NIVELES.map(n=>`<p><b>Nivel ${n[1]}</b> (${n[2]}): ${n[3]}</p>`).join('');
+function mensaje(t){ $('salida').innerHTML = `<div class="card">${t}</div>`; }
+function actualizar(){ mensaje('Buscando tu ubicación…'); Android.pedirUbicacion(); }
+async function cargar(lat, lon){
+  try{
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature&hourly=precipitation_probability&forecast_hours=12&timezone=auto`);
+    if(!res.ok) throw new Error();
+    const d = await res.json();
+    const t = Math.round(d.current.temperature_2m);
+    const st = Math.round(d.current.apparent_temperature);
+    const lluvia = Math.max(...d.hourly.precipitation_probability);
+    const n = NIVELES.find(x => st >= x[0]);
+    const agua = lluvia >= 60 ? 'llevá paraguas' : lluvia >= 30 ? 'capaz debés llevar paraguas' : 'no hace falta paraguas';
+    mensaje(`<p class="temp">${t}°C</p><div>Sensación térmica: ${st}°C</div>
+      <p>Se recomienda salir con <b>ropa nivel ${n[1]}</b>.<br>${n[3]}.</p>
+      <p>Hay ${lluvia}% de probabilidad de lluvia en las próximas 12 h: ${agua}.</p>`);
+  }catch(e){ mensaje('No se pudo obtener el clima. Revisá tu conexión.'); }
+}
+actualizar();
+</script></body></html>
